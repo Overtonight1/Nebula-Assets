@@ -3011,130 +3011,146 @@ function RayfieldLibrary:CreateWindow(Settings)
 		end
 
 		-- Paragraph
-		function Tab:CreateParagraph(ParagraphSettings)
-			local ParagraphValue = {}
 
-			local Paragraph = Elements.Template.Paragraph:Clone()
-			Paragraph.Title.Text = ParagraphSettings.Title
-			Paragraph.Content.Text = ParagraphSettings.Content
-			Paragraph.Visible = true
-			Paragraph.Parent = TabPage
+function Tab:CreateParagraph(ParagraphSettings)
+	local ParagraphValue = {}
 
-			Paragraph.BackgroundTransparency = 1
-			Paragraph.UIStroke.Transparency = 1
-			Paragraph.Title.TextTransparency = 1
-			Paragraph.Content.TextTransparency = 1
+	local Paragraph = Elements.Template.Paragraph:Clone()
+	Paragraph.Title.Text = ParagraphSettings.Title or ""
+	Paragraph.Content.Text = ParagraphSettings.Content or ""
+	Paragraph.Visible = true
+	Paragraph.Parent = TabPage
 
-			Paragraph.BackgroundColor3 = SelectedTheme.SecondaryElementBackground
-			Paragraph.UIStroke.Color = SelectedTheme.SecondaryElementStroke
+	Paragraph.BackgroundTransparency = 1
+	Paragraph.UIStroke.Transparency = 1
+	Paragraph.Title.TextTransparency = 1
+	Paragraph.Content.TextTransparency = 1
 
-			TweenService:Create(Paragraph, TweenInfo.new(0.7, Enum.EasingStyle.Exponential), {BackgroundTransparency = 0}):Play()
-			TweenService:Create(Paragraph.UIStroke, TweenInfo.new(0.7, Enum.EasingStyle.Exponential), {Transparency = 0}):Play()
-			TweenService:Create(Paragraph.Title, TweenInfo.new(0.7, Enum.EasingStyle.Exponential), {TextTransparency = 0}):Play()	
-			TweenService:Create(Paragraph.Content, TweenInfo.new(0.7, Enum.EasingStyle.Exponential), {TextTransparency = 0}):Play()	
+	Paragraph.BackgroundColor3 = SelectedTheme.SecondaryElementBackground
+	Paragraph.UIStroke.Color = SelectedTheme.SecondaryElementStroke
+	Paragraph.UIStroke.Thickness = 1
 
-			function ParagraphValue:Set(NewParagraphSettings)
-				Paragraph.Title.Text = NewParagraphSettings.Title
-				Paragraph.Content.Text = NewParagraphSettings.Content
-			end
+	local Corner = Paragraph:FindFirstChildOfClass("UICorner")
+	if not Corner then
+		Corner = Instance.new("UICorner")
+		Corner.Parent = Paragraph
+	end
+	Corner.CornerRadius = UDim.new(0, 8)
 
-			Rayfield.Main:GetPropertyChangedSignal('BackgroundColor3'):Connect(function()
-				Paragraph.BackgroundColor3 = SelectedTheme.SecondaryElementBackground
-				Paragraph.UIStroke.Color = SelectedTheme.SecondaryElementStroke
+	local Accent = Paragraph:FindFirstChild("Accent")
+	if not Accent then
+		Accent = Instance.new("Frame")
+		Accent.Name = "Accent"
+		Accent.BorderSizePixel = 0
+		Accent.BackgroundColor3 = SelectedTheme.SliderProgress
+		Accent.Size = UDim2.new(0, 3, 0.65, 0)
+		Accent.Position = UDim2.new(0, 0, 0.175, 0)
+		Accent.Parent = Paragraph
+
+		local AccentCorner = Instance.new("UICorner")
+		AccentCorner.CornerRadius = UDim.new(1, 0)
+		AccentCorner.Parent = Accent
+	end
+
+	Paragraph.Title.Font = Enum.Font.GothamBold
+	Paragraph.Content.Font = Enum.Font.Gotham
+
+	TweenService:Create(
+		Paragraph,
+		TweenInfo.new(0.55, Enum.EasingStyle.Exponential, Enum.EasingDirection.Out),
+		{BackgroundTransparency = 0}
+	):Play()
+
+	TweenService:Create(
+		Paragraph.UIStroke,
+		TweenInfo.new(0.55, Enum.EasingStyle.Exponential, Enum.EasingDirection.Out),
+		{Transparency = 0}
+	):Play()
+
+	TweenService:Create(
+		Paragraph.Title,
+		TweenInfo.new(0.6, Enum.EasingStyle.Exponential, Enum.EasingDirection.Out),
+		{TextTransparency = 0}
+	):Play()
+
+	TweenService:Create(
+		Paragraph.Content,
+		TweenInfo.new(0.7, Enum.EasingStyle.Exponential, Enum.EasingDirection.Out),
+		{TextTransparency = 0}
+	):Play()
+
+	TweenService:Create(
+		Accent,
+		TweenInfo.new(0.7, Enum.EasingStyle.Exponential, Enum.EasingDirection.Out),
+		{Size = UDim2.new(0, 3, 0.65, 0)}
+	):Play()
+
+	function ParagraphValue:Set(NewParagraphSettings)
+		local NewTitle = NewParagraphSettings.Title or ""
+		local NewContent = NewParagraphSettings.Content or ""
+
+		if Paragraph.Content.Text ~= NewContent then
+			TweenService:Create(
+				Paragraph.Content,
+				TweenInfo.new(0.15, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+				{TextTransparency = 0.35}
+			):Play()
+
+			task.delay(0.12, function()
+				if Paragraph and Paragraph.Parent then
+					Paragraph.Title.Text = NewTitle
+					Paragraph.Content.Text = NewContent
+
+					TweenService:Create(
+						Paragraph.Content,
+						TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+						{TextTransparency = 0}
+					):Play()
+				end
 			end)
-
-			return ParagraphValue
+		else
+			Paragraph.Title.Text = NewTitle
 		end
+	end
 
-		-- Input
-		function Tab:CreateInput(InputSettings)
-			local Input = Elements.Template.Input:Clone()
-			Input.Name = InputSettings.Name
-			Input.Title.Text = InputSettings.Name
-			Input.Visible = true
-			Input.Parent = TabPage
+	Paragraph.MouseEnter:Connect(function()
+		TweenService:Create(
+			Paragraph,
+			TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+			{BackgroundColor3 = SelectedTheme.ElementBackgroundHover}
+		):Play()
 
-			Input.BackgroundTransparency = 1
-			Input.UIStroke.Transparency = 1
-			Input.Title.TextTransparency = 1
+		TweenService:Create(
+			Paragraph.UIStroke,
+			TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+			{Transparency = 0.15}
+		):Play()
+	end)
 
-			Input.InputFrame.InputBox.Text = InputSettings.CurrentValue or ''
+	Paragraph.MouseLeave:Connect(function()
+		TweenService:Create(
+			Paragraph,
+			TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+			{BackgroundColor3 = SelectedTheme.SecondaryElementBackground}
+		):Play()
 
-			Input.InputFrame.BackgroundColor3 = SelectedTheme.InputBackground
-			Input.InputFrame.UIStroke.Color = SelectedTheme.InputStroke
+		TweenService:Create(
+			Paragraph.UIStroke,
+			TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+			{Transparency = 0}
+		):Play()
+	end)
 
-			TweenService:Create(Input, TweenInfo.new(0.7, Enum.EasingStyle.Exponential), {BackgroundTransparency = 0}):Play()
-			TweenService:Create(Input.UIStroke, TweenInfo.new(0.7, Enum.EasingStyle.Exponential), {Transparency = 0}):Play()
-			TweenService:Create(Input.Title, TweenInfo.new(0.7, Enum.EasingStyle.Exponential), {TextTransparency = 0}):Play()	
+	Rayfield.Main:GetPropertyChangedSignal("BackgroundColor3"):Connect(function()
+		Paragraph.BackgroundColor3 = SelectedTheme.SecondaryElementBackground
+		Paragraph.UIStroke.Color = SelectedTheme.SecondaryElementStroke
+		Accent.BackgroundColor3 = SelectedTheme.SliderProgress
+	end)
 
-			Input.InputFrame.InputBox.PlaceholderText = InputSettings.PlaceholderText
-			Input.InputFrame.Size = UDim2.new(0, Input.InputFrame.InputBox.TextBounds.X + 24, 0, 30)
+	return ParagraphValue
+end
 
-			Input.InputFrame.InputBox.FocusLost:Connect(function()
-				local Success, Response = pcall(function()
-					InputSettings.Callback(Input.InputFrame.InputBox.Text)
-					InputSettings.CurrentValue = Input.InputFrame.InputBox.Text
-				end)
 
-				if not Success then
-					TweenService:Create(Input, TweenInfo.new(0.6, Enum.EasingStyle.Exponential), {BackgroundColor3 = Color3.fromRGB(85, 0, 0)}):Play()
-					TweenService:Create(Input.UIStroke, TweenInfo.new(0.6, Enum.EasingStyle.Exponential), {Transparency = 1}):Play()
-					Input.Title.Text = "Callback Error"
-					print("Rayfield | "..InputSettings.Name.." Callback Error " ..tostring(Response))
-					warn('Check docs.sirius.menu for help with Rayfield specific development.')
-					task.wait(0.5)
-					Input.Title.Text = InputSettings.Name
-					TweenService:Create(Input, TweenInfo.new(0.6, Enum.EasingStyle.Exponential), {BackgroundColor3 = SelectedTheme.ElementBackground}):Play()
-					TweenService:Create(Input.UIStroke, TweenInfo.new(0.6, Enum.EasingStyle.Exponential), {Transparency = 0}):Play()
-				end
-
-				if InputSettings.RemoveTextAfterFocusLost then
-					Input.InputFrame.InputBox.Text = ""
-				end
-
-				if not InputSettings.Ext then
-					SaveConfiguration()
-				end
-			end)
-
-			Input.MouseEnter:Connect(function()
-				TweenService:Create(Input, TweenInfo.new(0.6, Enum.EasingStyle.Exponential), {BackgroundColor3 = SelectedTheme.ElementBackgroundHover}):Play()
-			end)
-
-			Input.MouseLeave:Connect(function()
-				TweenService:Create(Input, TweenInfo.new(0.6, Enum.EasingStyle.Exponential), {BackgroundColor3 = SelectedTheme.ElementBackground}):Play()
-			end)
-
-			Input.InputFrame.InputBox:GetPropertyChangedSignal("Text"):Connect(function()
-				TweenService:Create(Input.InputFrame, TweenInfo.new(0.55, Enum.EasingStyle.Exponential, Enum.EasingDirection.Out), {Size = UDim2.new(0, Input.InputFrame.InputBox.TextBounds.X + 24, 0, 30)}):Play()
-			end)
-
-			function InputSettings:Set(text)
-				Input.InputFrame.InputBox.Text = text
-				InputSettings.CurrentValue = text
-
-				local Success, Response = pcall(function()
-					InputSettings.Callback(text)
-				end)
-
-				if not InputSettings.Ext then
-					SaveConfiguration()
-				end
-			end
-
-			if Settings.ConfigurationSaving then
-				if Settings.ConfigurationSaving.Enabled and InputSettings.Flag then
-					RayfieldLibrary.Flags[InputSettings.Flag] = InputSettings
-				end
-			end
-
-			Rayfield.Main:GetPropertyChangedSignal('BackgroundColor3'):Connect(function()
-				Input.InputFrame.BackgroundColor3 = SelectedTheme.InputBackground
-				Input.InputFrame.UIStroke.Color = SelectedTheme.InputStroke
-			end)
-
-			return InputSettings
-		end
 
 		-- Dropdown
 		function Tab:CreateDropdown(DropdownSettings)
