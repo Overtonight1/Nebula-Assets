@@ -3037,21 +3037,6 @@ function Tab:CreateParagraph(ParagraphSettings)
 	end
 	Corner.CornerRadius = UDim.new(0, 8)
 
-	local Accent = Paragraph:FindFirstChild("Accent")
-	if not Accent then
-		Accent = Instance.new("Frame")
-		Accent.Name = "Accent"
-		Accent.BorderSizePixel = 0
-		Accent.BackgroundColor3 = SelectedTheme.SliderProgress
-		Accent.Size = UDim2.new(0, 3, 0.65, 0)
-		Accent.Position = UDim2.new(0, 0, 0.175, 0)
-		Accent.Parent = Paragraph
-
-		local AccentCorner = Instance.new("UICorner")
-		AccentCorner.CornerRadius = UDim.new(1, 0)
-		AccentCorner.Parent = Accent
-	end
-
 	Paragraph.Title.Font = Enum.Font.GothamBold
 	Paragraph.Content.Font = Enum.Font.Gotham
 
@@ -3077,12 +3062,6 @@ function Tab:CreateParagraph(ParagraphSettings)
 		Paragraph.Content,
 		TweenInfo.new(0.7, Enum.EasingStyle.Exponential, Enum.EasingDirection.Out),
 		{TextTransparency = 0}
-	):Play()
-
-	TweenService:Create(
-		Accent,
-		TweenInfo.new(0.7, Enum.EasingStyle.Exponential, Enum.EasingDirection.Out),
-		{Size = UDim2.new(0, 3, 0.65, 0)}
 	):Play()
 
 	function ParagraphValue:Set(NewParagraphSettings)
@@ -3144,7 +3123,6 @@ function Tab:CreateParagraph(ParagraphSettings)
 	Rayfield.Main:GetPropertyChangedSignal("BackgroundColor3"):Connect(function()
 		Paragraph.BackgroundColor3 = SelectedTheme.SecondaryElementBackground
 		Paragraph.UIStroke.Color = SelectedTheme.SecondaryElementStroke
-		Accent.BackgroundColor3 = SelectedTheme.SliderProgress
 	end)
 
 	return ParagraphValue
