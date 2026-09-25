@@ -3013,11 +3013,10 @@ function RayfieldLibrary:CreateWindow(Settings)
 		-- Paragraph
 
 function Tab:CreateParagraph(ParagraphSettings)
+	ParagraphSettings = ParagraphSettings or {}
 	local ParagraphValue = {}
 
 	local Paragraph = Elements.Template.Paragraph:Clone()
-	Paragraph.Title.Text = ParagraphSettings.Title or ""
-	Paragraph.Content.Text = ParagraphSettings.Content or ""
 	Paragraph.Visible = true
 	Paragraph.Parent = TabPage
 
@@ -3025,6 +3024,13 @@ function Tab:CreateParagraph(ParagraphSettings)
 	Paragraph.UIStroke.Transparency = 1
 	Paragraph.Title.TextTransparency = 1
 	Paragraph.Content.TextTransparency = 1
+	Paragraph.Content.TextWrapped = true
+	Paragraph.Content.TextXAlignment = Enum.TextXAlignment.Left
+	Paragraph.Content.TextYAlignment = Enum.TextYAlignment.Top
+	Paragraph.Content.AutomaticSize = Enum.AutomaticSize.Y
+	Paragraph.Title.Visible = (ParagraphSettings.Title ~= nil and ParagraphSettings.Title ~= "")
+	Paragraph.Title.Text = ParagraphSettings.Title or ""
+	Paragraph.Content.Text = ParagraphSettings.Content or ""
 
 	Paragraph.BackgroundColor3 = SelectedTheme.SecondaryElementBackground
 	Paragraph.UIStroke.Color = SelectedTheme.SecondaryElementStroke
@@ -3039,6 +3045,22 @@ function Tab:CreateParagraph(ParagraphSettings)
 
 	Paragraph.Title.Font = Enum.Font.GothamBold
 	Paragraph.Content.Font = Enum.Font.Gotham
+
+	local function updateParagraphLayout()
+		local titleHeight = Paragraph.Title.Visible and 18 or 0
+		local contentHeight = math.max(Paragraph.Content.TextBounds.Y + 10, 18)
+		Paragraph.Content.Position = UDim2.new(0, 14, 0, titleHeight + 9)
+		Paragraph.Content.Size = UDim2.new(1, -28, 0, contentHeight)
+		Paragraph.Size = UDim2.new(1, -10, 0, titleHeight + contentHeight + 18)
+	end
+
+	Paragraph:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+		task.defer(updateParagraphLayout)
+	end)
+	Paragraph.Content:GetPropertyChangedSignal("Text"):Connect(function()
+		task.defer(updateParagraphLayout)
+	end)
+	task.defer(updateParagraphLayout)
 
 	TweenService:Create(
 		Paragraph,
@@ -3065,31 +3087,34 @@ function Tab:CreateParagraph(ParagraphSettings)
 	):Play()
 
 	function ParagraphValue:Set(NewParagraphSettings)
+		NewParagraphSettings = NewParagraphSettings or {}
 		local NewTitle = NewParagraphSettings.Title or ""
 		local NewContent = NewParagraphSettings.Content or ""
 
-		if Paragraph.Content.Text ~= NewContent then
-			TweenService:Create(
-				Paragraph.Content,
-				TweenInfo.new(0.15, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
-				{TextTransparency = 0.35}
-			):Play()
+		Paragraph.Title.Text = NewTitle
+		Paragraph.Title.Visible = NewTitle ~= ""
+		Paragraph.Content.Text = NewContent
+		task.defer(updateParagraphLayout)
 
-			task.delay(0.12, function()
-				if Paragraph and Paragraph.Parent then
-					Paragraph.Title.Text = NewTitle
-					Paragraph.Content.Text = NewContent
+		TweenService:Create(
+			Paragraph.Content,
+			TweenInfo.new(0.15, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+			{TextTransparency = 0.35}
+		):Play()
 
-					TweenService:Create(
-						Paragraph.Content,
-						TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
-						{TextTransparency = 0}
-					):Play()
-				end
-			end)
-		else
-			Paragraph.Title.Text = NewTitle
-		end
+		task.delay(0.12, function()
+			if Paragraph and Paragraph.Parent then
+				TweenService:Create(
+					Paragraph.Content,
+					TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+					{TextTransparency = 0}
+				):Play()
+			end
+		end)
+	end
+
+	function ParagraphValue:Destroy()
+		Paragraph:Destroy()
 	end
 
 	Paragraph.MouseEnter:Connect(function()
