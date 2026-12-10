@@ -1,6 +1,6 @@
--- v1.13
+-- v1.12
 
-local debugX = false
+local debugX = true
 
 if debugX then
 	warn('Initialising Rayfield')
@@ -2329,8 +2329,6 @@ function RayfieldLibrary:CreateWindow(Settings)
 	local FirstTab = false
 	local Window = {}
 	function Window:CreateTab(Name, Image, Ext)
-		local IsFirstTab = not FirstTab and not Ext
-
 		local SDone = false
 		local TabButton = TabList.Template:Clone()
 		TabButton.Name = Name
@@ -2366,7 +2364,7 @@ function RayfieldLibrary:CreateWindow(Settings)
 		TabPage.Name = Name
 		TabPage.Visible = true
 
-		TabPage.LayoutOrder = Ext and (10000 + #Elements:GetChildren()) or #Elements:GetChildren()
+		TabPage.LayoutOrder = #Elements:GetChildren() or Ext and 10000
 
 		for _, TemplateElement in ipairs(TabPage:GetChildren()) do
 			if TemplateElement.ClassName == "Frame" and TemplateElement.Name ~= "Placeholder" then
@@ -2375,8 +2373,7 @@ function RayfieldLibrary:CreateWindow(Settings)
 		end
 
 		TabPage.Parent = Elements
-		if IsFirstTab then
-			FirstTab = Name
+		if not FirstTab and not Ext then
 			Elements.UIPageLayout.Animated = false
 			Elements.UIPageLayout:JumpTo(TabPage)
 			Elements.UIPageLayout.Animated = true
@@ -2397,7 +2394,7 @@ function RayfieldLibrary:CreateWindow(Settings)
 
 		-- Animate
 		task.wait(0.1)
-		if not IsFirstTab then
+		if FirstTab or Ext then
 			TabButton.BackgroundColor3 = SelectedTheme.TabBackground
 			TabButton.Image.ImageColor3 = SelectedTheme.TabTextColor
 			TabButton.Title.TextColor3 = SelectedTheme.TabTextColor
@@ -2405,7 +2402,8 @@ function RayfieldLibrary:CreateWindow(Settings)
 			TweenService:Create(TabButton.Title, TweenInfo.new(0.7, Enum.EasingStyle.Exponential), {TextTransparency = 0.2}):Play()
 			TweenService:Create(TabButton.Image, TweenInfo.new(0.7, Enum.EasingStyle.Exponential), {ImageTransparency = 0.2}):Play()
 			TweenService:Create(TabButton.UIStroke, TweenInfo.new(0.7, Enum.EasingStyle.Exponential), {Transparency = 0.5}):Play()
-		elseif IsFirstTab then
+		elseif not Ext then
+			FirstTab = Name
 			TabButton.BackgroundColor3 = SelectedTheme.TabBackgroundSelected
 			TabButton.Image.ImageColor3 = SelectedTheme.SelectedTabTextColor
 			TabButton.Title.TextColor3 = SelectedTheme.SelectedTabTextColor
@@ -2417,36 +2415,29 @@ function RayfieldLibrary:CreateWindow(Settings)
 
 		TabButton.Interact.MouseButton1Click:Connect(function()
 			if Minimised then return end
-			if Elements.UIPageLayout.CurrentPage == TabPage then return end
-
-			local tabTweenInfo = TweenInfo.new(0.2, Enum.EasingStyle.Exponential)
-			TweenService:Create(TabButton, tabTweenInfo, {
-				BackgroundTransparency = 0,
-				BackgroundColor3 = SelectedTheme.TabBackgroundSelected,
-			}):Play()
-			TweenService:Create(TabButton.UIStroke, tabTweenInfo, {Transparency = 1}):Play()
-			TweenService:Create(TabButton.Title, tabTweenInfo, {
-				TextTransparency = 0,
-				TextColor3 = SelectedTheme.SelectedTabTextColor,
-			}):Play()
-			TweenService:Create(TabButton.Image, tabTweenInfo, {
-				ImageTransparency = 0,
-				ImageColor3 = SelectedTheme.SelectedTabTextColor,
-			}):Play()
+			TweenService:Create(TabButton, TweenInfo.new(0.7, Enum.EasingStyle.Exponential), {BackgroundTransparency = 0}):Play()
+			TweenService:Create(TabButton.UIStroke, TweenInfo.new(0.7, Enum.EasingStyle.Exponential), {Transparency = 1}):Play()
+			TweenService:Create(TabButton.Title, TweenInfo.new(0.7, Enum.EasingStyle.Exponential), {TextTransparency = 0}):Play()
+			TweenService:Create(TabButton.Image, TweenInfo.new(0.7, Enum.EasingStyle.Exponential), {ImageTransparency = 0}):Play()
+			TweenService:Create(TabButton, TweenInfo.new(0.7, Enum.EasingStyle.Exponential), {BackgroundColor3 = SelectedTheme.TabBackgroundSelected}):Play()
+			TweenService:Create(TabButton.Title, TweenInfo.new(0.7, Enum.EasingStyle.Exponential), {TextColor3 = SelectedTheme.SelectedTabTextColor}):Play()
+			TweenService:Create(TabButton.Image, TweenInfo.new(0.7, Enum.EasingStyle.Exponential), {ImageColor3 = SelectedTheme.SelectedTabTextColor}):Play()
 
 			for _, OtherTabButton in ipairs(TabList:GetChildren()) do
 				if OtherTabButton.Name ~= "Template" and OtherTabButton.ClassName == "Frame" and OtherTabButton ~= TabButton and OtherTabButton.Name ~= "Placeholder" then
-					OtherTabButton.BackgroundColor3 = SelectedTheme.TabBackground
-					OtherTabButton.Title.TextColor3 = SelectedTheme.TabTextColor
-					OtherTabButton.Image.ImageColor3 = SelectedTheme.TabTextColor
-					OtherTabButton.BackgroundTransparency = 0.7
-					OtherTabButton.Title.TextTransparency = 0.2
-					OtherTabButton.Image.ImageTransparency = 0.2
-					OtherTabButton.UIStroke.Transparency = 0.5
+					TweenService:Create(OtherTabButton, TweenInfo.new(0.7, Enum.EasingStyle.Exponential), {BackgroundColor3 = SelectedTheme.TabBackground}):Play()
+					TweenService:Create(OtherTabButton.Title, TweenInfo.new(0.7, Enum.EasingStyle.Exponential), {TextColor3 = SelectedTheme.TabTextColor}):Play()
+					TweenService:Create(OtherTabButton.Image, TweenInfo.new(0.7, Enum.EasingStyle.Exponential), {ImageColor3 = SelectedTheme.TabTextColor}):Play()
+					TweenService:Create(OtherTabButton, TweenInfo.new(0.7, Enum.EasingStyle.Exponential), {BackgroundTransparency = 0.7}):Play()
+					TweenService:Create(OtherTabButton.Title, TweenInfo.new(0.7, Enum.EasingStyle.Exponential), {TextTransparency = 0.2}):Play()
+					TweenService:Create(OtherTabButton.Image, TweenInfo.new(0.7, Enum.EasingStyle.Exponential), {ImageTransparency = 0.2}):Play()
+					TweenService:Create(OtherTabButton.UIStroke, TweenInfo.new(0.7, Enum.EasingStyle.Exponential), {Transparency = 0.5}):Play()
 				end
 			end
 
-			Elements.UIPageLayout:JumpTo(TabPage)
+			if Elements.UIPageLayout.CurrentPage ~= TabPage then
+				Elements.UIPageLayout:JumpTo(TabPage)
+			end
 		end)
 
 		local Tab = {}
@@ -2683,8 +2674,6 @@ function RayfieldLibrary:CreateWindow(Settings)
 			local mouse = Players.LocalPlayer:GetMouse()
 			local mainDragging = false 
 			local sliderDragging = false 
-			local colorPickerRenderConnection
-			local startColorPickerTracking
 			ColorPicker.Interact.MouseButton1Down:Connect(function()
 				task.spawn(function()
 					TweenService:Create(ColorPicker, TweenInfo.new(0.6, Enum.EasingStyle.Exponential), {BackgroundColor3 = SelectedTheme.ElementBackgroundHover}):Play()
@@ -2724,39 +2713,25 @@ function RayfieldLibrary:CreateWindow(Settings)
 
 			end)
 
-			local colorPickerInputConnection = UserInputService.InputEnded:Connect(function(input)
-				if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-					local colorChanged = mainDragging or sliderDragging
+			local colorPickerInputConnection = UserInputService.InputEnded:Connect(function(input, gameProcessed) if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
 					mainDragging = false
 					sliderDragging = false
-					if colorPickerRenderConnection then
-						colorPickerRenderConnection:Disconnect()
-						colorPickerRenderConnection = nil
-					end
-					if colorChanged and not ColorPickerSettings.Ext then
-						SaveConfiguration()
-					end
-				end
-			end)
+				end end)
 			Main.MouseButton1Down:Connect(function()
 				if opened then
 					mainDragging = true 
-					startColorPickerTracking()
 				end
 			end)
 			Main.MainPoint.MouseButton1Down:Connect(function()
 				if opened then
 					mainDragging = true 
-					startColorPickerTracking()
 				end
 			end)
 			Slider.MouseButton1Down:Connect(function()
 				sliderDragging = true 
-				startColorPickerTracking()
 			end)
 			Slider.SliderPoint.MouseButton1Down:Connect(function()
 				sliderDragging = true 
-				startColorPickerTracking()
 			end)
 			local h,s,v = ColorPickerSettings.Color:ToHSV()
 			local color = Color3.fromHSV(h,s,v) 
@@ -2834,7 +2809,7 @@ function RayfieldLibrary:CreateWindow(Settings)
 				pcall(function()ColorPickerSettings.Callback(Color3.fromHSV(h,s,v))end)
 			end)
 
-			local function updateColorPicker()
+			local colorPickerRenderConnection = RunService.RenderStepped:connect(function()
 				if mainDragging then
 					local localX = math.clamp(mouse.X-Main.AbsolutePosition.X,0,Main.AbsoluteSize.X)
 					local localY = math.clamp(mouse.Y-Main.AbsolutePosition.Y,0,Main.AbsoluteSize.Y)
@@ -2852,6 +2827,9 @@ function RayfieldLibrary:CreateWindow(Settings)
 					ColorPicker.HexInput.InputBox.Text = string.format("#%02X%02X%02X",color.R*0xFF,color.G*0xFF,color.B*0xFF)
 					pcall(function()ColorPickerSettings.Callback(Color3.fromHSV(h,s,v))end)
 					ColorPickerSettings.Color = Color3.fromRGB(r,g,b)
+					if not ColorPickerSettings.Ext then
+						SaveConfiguration()
+					end
 				end
 				if sliderDragging then 
 					local localX = math.clamp(mouse.X-Slider.AbsolutePosition.X,0,Slider.AbsoluteSize.X)
@@ -2869,19 +2847,15 @@ function RayfieldLibrary:CreateWindow(Settings)
 					ColorPicker.HexInput.InputBox.Text = string.format("#%02X%02X%02X",color.R*0xFF,color.G*0xFF,color.B*0xFF)
 					pcall(function()ColorPickerSettings.Callback(Color3.fromHSV(h,s,v))end)
 					ColorPickerSettings.Color = Color3.fromRGB(r,g,b)
+					if not ColorPickerSettings.Ext then
+						SaveConfiguration()
+					end
 				end
-			end
-
-			startColorPickerTracking = function()
-				if not colorPickerRenderConnection then
-					colorPickerRenderConnection = RunService.RenderStepped:Connect(updateColorPicker)
-				end
-			end
+			end)
 
 			ColorPicker.Destroying:Connect(function()
 				if colorPickerRenderConnection then
 					colorPickerRenderConnection:Disconnect()
-					colorPickerRenderConnection = nil
 				end
 				if colorPickerInputConnection then
 					colorPickerInputConnection:Disconnect()
